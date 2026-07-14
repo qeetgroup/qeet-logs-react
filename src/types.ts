@@ -1,0 +1,64 @@
+export interface QueryParams {
+  q: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  services?: string;
+  level?: string;
+}
+
+/** The JSON query response: columns, a row count, and generic rows. */
+export interface QueryResult {
+  columns: string[];
+  count: number;
+  rows: Record<string, unknown>[];
+}
+
+/** The conventional shape of a `logs`-table row. */
+export interface LogEntry {
+  id: string;
+  tenant_id: string;
+  timestamp: string;
+  service: string;
+  environment?: string;
+  level: string;
+  message: string;
+  body?: string;
+  trace_id?: string;
+  span_id?: string;
+}
+
+/** A record delivered by the live-tail stream (arbitrary keys). */
+export type TailRecord = Record<string, unknown>;
+
+export interface TopologyNode {
+  service: string;
+  call_count: number;
+  error_count: number;
+  coverage: "full" | "traces-only" | "logs-only";
+}
+export interface TopologyEdge {
+  caller: string;
+  callee: string;
+  call_count: number;
+  error_count: number;
+  p95_ms: number;
+}
+export interface TopologyGraph {
+  nodes: TopologyNode[];
+  edges: TopologyEdge[];
+  focus?: string;
+  blast_radius?: string[];
+}
+
+export interface Incident {
+  id: string;
+  title: string;
+  service: string;
+  severity: "low" | "medium" | "high" | "critical";
+  status: "open" | "resolved";
+  signal_count: number;
+  opened_at: string;
+  last_seen: string;
+  resolved_at: string | null;
+}
