@@ -18,8 +18,8 @@ describe("QeetLogsClient", () => {
   it("queries with a Bearer token and decodes the result", async () => {
     const cap: Cap = {};
     const client = new QeetLogsClient({ baseUrl: "http://api.test", token: "jwt.abc", fetch: mockFetch(200, `{"columns":["s"],"count":1,"rows":[{"s":"api"}]}`, cap) });
-    const res = await client.query({ q: "SELECT s FROM logs", limit: 5 });
-    expect(cap.url).toBe("http://api.test/v1/query?q=SELECT+s+FROM+logs&limit=5");
+    const res = await client.query({ q: "SELECT s FROM logs LIMIT 5" });
+    expect(cap.url).toBe("http://api.test/v1/query?q=SELECT+s+FROM+logs+LIMIT+5");
     expect((cap.init?.headers as Record<string, string>)["authorization"]).toBe("Bearer jwt.abc");
     expect(res.count).toBe(1);
     expect(res.rows[0]?.s).toBe("api");

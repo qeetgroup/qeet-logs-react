@@ -1,10 +1,10 @@
 export interface QueryParams {
+  /**
+   * LogQL++ statement. Time range, row limit, and service/level filters are
+   * expressed inside the statement itself (`WHERE ts > …`, `LIMIT 100`,
+   * `WHERE service = '…'`); the query API reads only `q`.
+   */
   q: string;
-  from?: string;
-  to?: string;
-  limit?: number;
-  services?: string;
-  level?: string;
 }
 
 /** The JSON query response: columns, a row count, and generic rows. */

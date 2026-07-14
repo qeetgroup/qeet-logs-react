@@ -73,16 +73,9 @@ export class QeetLogsClient {
     return (text ? JSON.parse(text) : undefined) as T;
   }
 
-  /** Runs a LogQL++ query (GET /v1/query). */
+  /** Runs a LogQL++ query (GET /v1/query). Filters/limit/time-range live in `q`. */
   query(params: QueryParams): Promise<QueryResult> {
-    return this.get<QueryResult>("/v1/query", {
-      q: params.q,
-      from: params.from,
-      to: params.to,
-      limit: params.limit,
-      services: params.services,
-      level: params.level,
-    });
+    return this.get<QueryResult>("/v1/query", { q: params.q });
   }
 
   /** Service dependency graph + blast radius (GET /v1/topology). */
