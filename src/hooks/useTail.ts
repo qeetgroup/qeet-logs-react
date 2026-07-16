@@ -22,9 +22,10 @@ export interface UseTailResult {
  * statement, buffering them in `records` (capped at `limit`). Reconnects when the
  * query changes; closes on unmount.
  *
- * Browser note: the WebSocket handshake can't send an Authorization header, so the
- * client appends the Bearer token as an `access_token` query param and relies on
- * same-site session cookies. Ensure your deployment accepts one of those.
+ * Browser note: the WebSocket handshake can't send request headers, so the client
+ * passes the tenant API key as an `api_key` query param (the query API's browser-
+ * tail auth). If only a Qeet ID Bearer token is configured it is sent as an
+ * `access_token` param instead. Ensure your deployment accepts one of those.
  */
 export function useTail(tailQuery: string, options: UseTailOptions = {}): UseTailResult {
   const client = useClient();

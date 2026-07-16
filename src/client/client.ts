@@ -31,9 +31,12 @@ export class QeetLogsClient {
   }
 
   private async authHeaders(): Promise<Record<string, string>> {
+    // The query API authenticates with X-Qeet-Api-Key, so the API key is the
+    // primary credential; a Qeet ID Bearer JWT is a fallback (accepted on the
+    // admin routes / OIDC-enabled deployments).
+    if (this.cfg.apiKey) return { "x-qeet-api-key": this.cfg.apiKey };
     const token = await this.resolveToken();
     if (token) return { authorization: `Bearer ${token}` };
-    if (this.cfg.apiKey) return { "x-qeet-api-key": this.cfg.apiKey };
     return {};
   }
 
@@ -94,15 +97,19 @@ export class QeetLogsClient {
   }
 
   /**
-   * Builds the live-tail WebSocket URL for a `TAIL …` statement. The browser
-   * WebSocket API can't set headers, so a resolved Bearer token is appended as an
-   * `access_token` query param; same-site session cookies are sent automatically.
+   * Builds the live-tail WebSocket URL for a `TAIL …` statement. The query API
+   * authenticates the tail with the `X-Qeet-Api-Key` credential, but the browser
+   * `WebSocket` API can't set request headers — so the key is passed as an
+   * `api_key` query param instead (the query API's documented browser-tail auth).
+   * If only a Qeet ID Bearer token is configured it is appended as `access_token`
+   * for deployments that resolve the upgrade from a token or same-site cookie.
    */
   tailUrl(tailQuery: string, token?: string): string {
     const wsBase = this.baseUrl.replace(/^http/, "ws");
     const u = new URL("/v1/query/tail", wsBase);
     u.searchParams.set("q", tailQuery);
-    if (token) u.searchParams.set("access_token", token);
+    if (this.cfg.apiKey) u.searchParams.set("api_key", this.cfg.apiKey);
+    else if (token) u.searchParams.set("access_token", token);
     return u.toString();
   }
 }

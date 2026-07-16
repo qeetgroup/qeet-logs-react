@@ -37,11 +37,18 @@ describe("QeetLogsClient", () => {
     }
   });
 
-  it("builds a ws:// tail URL with the access_token", () => {
+  it("builds a ws:// tail URL with the api_key query param", () => {
+    const client = new QeetLogsClient({ baseUrl: "http://api.test", apiKey: "ql_secret" });
+    const url = client.tailUrl(`TAIL FROM logs WHERE level="error"`);
+    expect(url.startsWith("ws://api.test/v1/query/tail?")).toBe(true);
+    expect(url).toContain("api_key=ql_secret");
+    expect(url).toContain("q=TAIL+FROM+logs");
+  });
+
+  it("falls back to access_token when only a Bearer token is configured", () => {
     const client = new QeetLogsClient({ baseUrl: "http://api.test" });
     const url = client.tailUrl(`TAIL FROM logs WHERE level="error"`, "jwt.abc");
-    expect(url.startsWith("ws://api.test/v1/query/tail?")).toBe(true);
     expect(url).toContain("access_token=jwt.abc");
-    expect(url).toContain("q=TAIL+FROM+logs");
+    expect(url).not.toContain("api_key=");
   });
 });

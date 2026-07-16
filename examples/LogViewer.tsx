@@ -1,10 +1,12 @@
 // A minimal log viewer: recent errors + a live tail. Wrap your app in
-// <QeetLogsProvider> once, then use the hooks anywhere below it.
+// <QeetLogsProvider> once, then use the hooks anywhere below it. The query API
+// authenticates with X-Qeet-Api-Key, so pass a narrowly-scoped (logs:read) apiKey;
+// useTail sends it as the `api_key` query param since the browser can't set WS headers.
 import { QeetLogsProvider, useLogs, useTail } from "@qeet-logs/react";
 
 export function App() {
   return (
-    <QeetLogsProvider config={{ baseUrl: "https://api.logs.qeet.in", getToken: () => localStorage.getItem("qeet_token") ?? undefined }}>
+    <QeetLogsProvider config={{ baseUrl: "https://api.logs.qeet.in", apiKey: localStorage.getItem("qeet_logs_key") ?? undefined }}>
       <RecentErrors />
       <LiveTail />
     </QeetLogsProvider>

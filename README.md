@@ -4,7 +4,9 @@ React hooks for querying and live-tailing **Qeet Logs** in the browser — build
 dashboards, search views, and live consoles.
 
 - **Read-oriented**: LogQL++ queries, investigation reads, and a live-tail hook.
-- **Browser-safe auth**: a short-lived Qeet ID Bearer JWT (never a tenant API key).
+- **Auth**: the query API authenticates with the `X-Qeet-Api-Key` credential —
+  supply a narrowly-scoped (`logs:read`) `apiKey`; a Qeet ID Bearer JWT is accepted
+  as a fallback.
 - Tiny, `react` as a peer dependency, dual **ESM + CJS** with types.
 
 ```bash
@@ -23,7 +25,7 @@ import { QeetLogsProvider, useLogs, useTail } from "@qeet-logs/react";
 
 function App() {
   return (
-    <QeetLogsProvider config={{ getToken: () => session.accessToken }}>
+    <QeetLogsProvider config={{ apiKey: import.meta.env.VITE_QEET_LOGS_KEY }}>
       <Errors />
     </QeetLogsProvider>
   );
@@ -44,10 +46,10 @@ function Errors() {
 ```tsx
 <QeetLogsProvider
   config={{
-    baseUrl: "https://api.logs.qeet.in", // query/admin host (default)
-    getToken: () => session.accessToken,  // Qeet ID Bearer JWT (preferred)
-    // token: "…",                         // or a static token
-    // apiKey: "ql_…",                     // internal dashboards only — discouraged
+    baseUrl: "https://api.logs.qeet.in",  // query/admin host (default)
+    apiKey: "ql_…",                        // X-Qeet-Api-Key — the query API credential
+    // getToken: () => session.accessToken, // Qeet ID Bearer JWT (fallback)
+    // token: "…",                          // or a static token
   }}
 >
   {children}
@@ -74,11 +76,11 @@ const { records, connected } = useTail(`TAIL FROM logs WHERE service="payments"`
 
 ## Live-tail auth (browser caveat)
 
-The browser `WebSocket` API cannot set request headers, so `useTail` appends the
-resolved Bearer token as an `access_token` query parameter and sends same-site
-session cookies automatically. Make sure your Qeet Logs deployment accepts one of
-these for the tail endpoint, and avoid logging full request URLs (they contain the
-token).
+The query API authenticates the tail with `X-Qeet-Api-Key`, but the browser
+`WebSocket` API cannot set request headers — so `useTail` passes the tenant API key
+as an `api_key` query parameter instead (the query API's documented browser-tail
+auth). If only a Bearer token is configured it is sent as `access_token`. Either
+way, avoid logging full request URLs — they carry the credential.
 
 ## Errors
 

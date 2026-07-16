@@ -8,12 +8,14 @@ days.
 
 ## Handling credentials in the browser
 
-- This SDK runs in the **browser**. Authenticate with a short-lived Qeet ID Bearer
-  JWT (`token`/`getToken`) scoped to the user — ideally `logs:read`.
-- **Do not embed a long-lived tenant API key (`ql_…`) in browser code.** `apiKey`
-  is supported only for trusted internal dashboards; it grants tenant-wide access.
-- The live-tail WebSocket relies on the `access_token` query param and/or same-site
-  session cookies; ensure your deployment does not log full URLs with tokens.
+- The query API authenticates with `X-Qeet-Api-Key`. Supply a **narrowly-scoped**
+  (`logs:read`) tenant key via `apiKey`, treat it as a secret, and rotate it. A
+  Qeet ID Bearer JWT (`token`/`getToken`) is accepted as a fallback.
+- An API key grants whatever scopes it carries — **never ship a broadly-scoped or
+  admin key to the browser.** Prefer a dedicated read-only key.
+- The live-tail WebSocket carries the credential in the URL (`api_key`, or
+  `access_token` for a Bearer token), because the browser can't set WS request
+  headers; ensure your deployment does not log full URLs.
 
 ## Supported versions
 

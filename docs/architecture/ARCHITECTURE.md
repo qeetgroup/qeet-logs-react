@@ -17,10 +17,11 @@ Hooks read the client with `useClient()`.
 
 - **Browser talks to the query/admin API only.** Ingest is server-side; the browser
   never holds an ingest key. The client's base URL defaults to `api.logs.qeet.in`.
-- **Bearer JWT auth, cookies for tail.** Authenticate reads with a short-lived Qeet
-  ID token (`token`/`getToken`). Since the browser `WebSocket` API can't set headers,
-  `useTail` appends the token as an `access_token` query param and relies on
-  same-site session cookies for the upgrade.
+- **`X-Qeet-Api-Key` auth; the tail carries it in the URL.** The query API
+  authenticates with the API key (`apiKey` → `X-Qeet-Api-Key` header); a Qeet ID
+  Bearer JWT (`token`/`getToken`) is a fallback. Since the browser `WebSocket` API
+  can't set headers, `useTail` passes the key as an `api_key` query param (or a
+  Bearer token as `access_token`).
 - **`useQuery` re-runs on param change** (keyed by a stable serialization) and
   cancels stale responses in its effect cleanup; `refetch` re-runs on demand.
 - **`useTail` buffers + caps** streamed records (default 500, oldest dropped) and
