@@ -62,3 +62,27 @@ export interface Incident {
   last_seen: string;
   resolved_at: string | null;
 }
+
+export interface SuggestedDashboardPanel {
+  id: string;
+  title: string;
+  type: "timeseries" | "stat" | "bar" | "table";
+  query: string;
+  description?: string;
+}
+
+export interface SuggestedDashboard {
+  name: string;
+  description: string;
+  kind: "service-health" | "error-hotspots" | "traffic-overview" | "latency";
+  /** Confidence in the suggestion, 0..1. */
+  confidence: number;
+  reason: string;
+  panels: SuggestedDashboardPanel[];
+}
+
+export interface SuggestedDashboards {
+  window_seconds: number;
+  generated_at: string;
+  suggestions: SuggestedDashboard[];
+}

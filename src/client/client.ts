@@ -1,5 +1,5 @@
 import { ApiError } from "@/errors.js";
-import type { Incident, QueryParams, QueryResult, TopologyGraph } from "@/types.js";
+import type { Incident, QueryParams, QueryResult, SuggestedDashboards, TopologyGraph } from "@/types.js";
 import type { QeetLogsClientConfig } from "./config.js";
 
 const DEFAULT_BASE_URL = "https://api.logs.qeet.in";
@@ -94,6 +94,15 @@ export class QeetLogsClient {
       limit: params.limit,
     });
     return res.incidents ?? [];
+  }
+
+  /**
+   * Ranked, ready-to-save dashboard suggestions derived from the tenant's activity
+   * over the trailing `windowSeconds` (default 3600 on the server)
+   * (GET /v1/admin/dashboards/suggested). Requires the `logs:admin` scope.
+   */
+  suggestedDashboards(windowSeconds?: number): Promise<SuggestedDashboards> {
+    return this.get<SuggestedDashboards>("/v1/admin/dashboards/suggested", { window: windowSeconds });
   }
 
   /**
